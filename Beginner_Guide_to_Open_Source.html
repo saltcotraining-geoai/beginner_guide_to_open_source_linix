@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Independence using Open Source</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Inter', system-ui, sans-serif; background: #1a1a2e; }
+  .slides { width: 100%; height: 100%; position: relative; }
+  .slide {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 5% 8%; opacity: 0; pointer-events: none;
+    transition: opacity 0.5s ease; background: #1a1a2e; overflow-y: auto;
+  }
+  .slide.active { opacity: 1; pointer-events: auto; }
+  .accent-bar { position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: #00d28a; }
+  .title-accent { position: absolute; top: 0; left: 0; width: 6px; height: 100%; background: #00d28a; }
+  h1 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; color: #fff; line-height: 1.2; }
+  h2 { font-size: clamp(1.5rem, 3.5vw, 2.5rem); font-weight: 700; color: #00d28a; margin-bottom: 0.5em; }
+  h3 { font-size: clamp(1.2rem, 2.5vw, 1.8rem); font-weight: 700; color: #ff8c00; margin-bottom: 0.3em; }
+  p, li { font-size: clamp(1rem, 2vw, 1.3rem); color: #ddd; line-height: 1.6; }
+  .sub { color: #bbb; font-size: clamp(1rem, 2vw, 1.4rem); }
+  .accent { color: #00d28a; }
+  .orange { color: #ff8c00; }
+  .white { color: #fff; }
+  .yellow { color: #ffd700; }
+  .big { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; }
+  .mt1 { margin-top: 0.5em; } .mt2 { margin-top: 1em; } .mb1 { margin-bottom: 0.5em; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1rem; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1rem; }
+  .card {
+    background: #22223e; border-radius: 12px; padding: 1.2rem;
+    color: #fff; font-size: clamp(0.9rem, 1.5vw, 1.1rem); line-height: 1.5;
+  }
+  .card.accent { background: #00d28a; color: #1a1a2e; }
+  .card.accent b { color: #1a1a2e; }
+  .card.red { background: #5c1a1a; }
+  .card h4 { font-size: clamp(1rem, 1.8vw, 1.3rem); margin-bottom: 0.5rem; }
+  ul { list-style: none; padding: 0; }
+  ul li::before { content: "\25B8 "; color: #00d28a; font-weight: bold; }
+  ul li { padding: 0.3em 0; font-size: clamp(1rem, 2vw, 1.3rem); color: #ddd; }
+  .badge { display: inline-block; margin-top: 1rem; }
+  .nav {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 0.6rem; align-items: center; z-index: 100;
+  }
+  .nav button {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+    color: #fff; width: 48px; height: 48px; border-radius: 50%;
+    font-size: 1.5rem; cursor: pointer; transition: 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav button:hover { background: #00d28a; border-color: #00d28a; }
+  .nav .counter { color: #888; font-size: 0.9rem; min-width: 4rem; text-align: center; }
+  .steps { margin-top: 1rem; }
+  .steps li { padding: 0.4rem 0; }
+  .fear-grid { margin-top: 1rem; }
+  .fear-row { display: grid; grid-template-columns: auto 1fr; gap: 1rem; margin-bottom: 0.8rem; align-items: start; }
+  .fear-q { color: #ff8c00; font-weight: 700; font-size: clamp(1rem, 1.8vw, 1.2rem); min-width: 30%; }
+  .fear-a { color: #ddd; font-size: clamp(0.9rem, 1.6vw, 1.1rem); }
+  .alternatives { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 1rem; }
+  .alt-item { background: #22223e; border-radius: 8px; padding: 0.7rem 1rem; color: #ddd; font-size: clamp(0.9rem, 1.5vw, 1.1rem); }
+  .alt-item .arrow { color: #00d28a; }
+  .method { background: #22223e; border-radius: 12px; padding: 1.2rem; margin-bottom: 0.8rem; }
+  .method h4 { color: #ff8c00; margin-bottom: 0.3rem; }
+  @media (max-width: 768px) {
+    .slide { padding: 4% 5%; }
+    .grid2 { grid-template-columns: 1fr; }
+    .grid3 { grid-template-columns: 1fr 1fr; }
+    .alternatives { grid-template-columns: 1fr; }
+    .fear-row { grid-template-columns: 1fr; gap: 0.3rem; }
+    .nav { gap: 0.4rem; }
+    .nav button { width: 40px; height: 40px; font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+<div class="slides" id="slides">
+
+<!-- SLIDE 1 – TITLE -->
+<div class="slide active" data-index="0">
+  <div class="title-accent"></div>
+  <h1>Digital Independence<br>using Open Source</h1>
+  <p class="accent mt2" style="font-size:clamp(1.1rem,2.5vw,1.6rem);font-weight:600;">Beginner's Guide — Shift to Linux & Open Source (Risk-Free)</p>
+  <p class="sub mt1">Your Windows, files, and data remain completely safe.</p>
+  <p class="orange mt2" style="font-size:clamp(1.1rem,2vw,1.4rem);font-weight:700;">Instructor: Saltibin</p>
+  <p class="sub mt2" style="font-size:clamp(0.8rem,1.3vw,1rem);">saltcotraining-geoai  •  Free & Open Source  •  CC BY-SA 4.0</p>
+</div>
+
+<!-- SLIDE 2 – WHO THIS IS FOR -->
+<div class="slide" data-index="1">
+  <div class="accent-bar"></div>
+  <h2>Who Is This For?</h2>
+  <ul>
+    <li>You use Windows but your computer feels slow.</li>
+    <li>You want to try Linux but are afraid of losing your files.</li>
+    <li>You cannot afford expensive software licenses.</li>
+    <li>You have an old laptop (2-4 GB RAM) that you want to revive.</li>
+    <li>You value privacy and want to escape forced updates &amp; tracking.</li>
+    <li>You want free alternatives to Microsoft Office, Photoshop, etc.</li>
+  </ul>
+</div>
+
+<!-- SLIDE 3 – WHAT IS OPEN SOURCE -->
+<div class="slide" data-index="2">
+  <div class="accent-bar"></div>
+  <h2>What is Open Source? (Simple Explanation)</h2>
+  <div class="grid2">
+    <div class="card red">
+      <h4 style="color:#fff;">Closed Source (Windows / macOS)</h4>
+      <p>✖ Hidden code — you cannot see how it works</p>
+      <p>✖ Company controls updates &amp; pricing</p>
+      <p>✖ Tracks your data &amp; shows ads</p>
+      <p>✖ Forces hardware upgrades</p>
+    </div>
+    <div class="card accent">
+      <h4 style="color:#1a1a2e;">Open Source (Linux / Firefox / LibreOffice)</h4>
+      <p>✔ Code is public — anyone can inspect it</p>
+      <p>✔ Community-driven, 100% free forever</p>
+      <p>✔ Privacy-respecting, no telemetry</p>
+      <p>✔ Runs fast on old hardware</p>
+    </div>
+  </div>
+  <p class="yellow mt2" style="font-size:clamp(1rem,1.8vw,1.2rem);">Think of it like a recipe: Closed source hides the ingredients. Open source shares the recipe with everyone.</p>
+</div>
+
+<!-- SLIDE 4 – YOU ALREADY USE OPEN SOURCE -->
+<div class="slide" data-index="3">
+  <div class="accent-bar"></div>
+  <h2>You Already Use Open Source (Even on Windows!)</h2>
+  <div class="grid3">
+    <div class="card"><h4>Firefox</h4>Private, fast web browser</div>
+    <div class="card"><h4>LibreOffice</h4>Free replacement for MS Office</div>
+    <div class="card"><h4>VLC Media Player</h4>Plays any video/audio file</div>
+    <div class="card"><h4>7-Zip</h4>Opens compressed files</div>
+    <div class="card"><h4>GIMP</h4>Free alternative to Photoshop</div>
+    <div class="card"><h4>Audacity</h4>Audio recording &amp; editing</div>
+  </div>
+  <p class="orange mt2">You can install these today on Windows. They look and work the same on Linux.</p>
+</div>
+
+<!-- SLIDE 5 – WHY IS YOUR COMPUTER SLOW -->
+<div class="slide" data-index="4">
+  <div class="accent-bar"></div>
+  <h2>Why is Your Computer Slow?</h2>
+  <div class="grid2">
+    <div class="card red">
+      <h4>Windows on 4 GB RAM</h4>
+      <p>⚠ Uses 3+ GB just to run</p>
+      <p>⚠ Background updates slow you down</p>
+      <p>⚠ Tracking &amp; telemetry drain resources</p>
+      <p>⚠ Forces hardware upgrades</p>
+    </div>
+    <div class="card accent">
+      <h4 style="color:#1a1a2e;">Linux on 4 GB RAM</h4>
+      <p>✅ Uses less than 1 GB at idle</p>
+      <p>✅ No forced updates</p>
+      <p>✅ No telemetry or ads</p>
+      <p>✅ Runs perfectly on 10+ year old PCs</p>
+    </div>
+  </div>
+  <p class="yellow mt2 big">The problem is NOT your computer. It's the heavy software running on it.</p>
+  <p class="white">Linux gives you back 2-3 GB of memory for your actual work.</p>
+</div>
+
+<!-- SLIDE 6 – YOUR FILES ARE 100% SAFE -->
+<div class="slide" data-index="5">
+  <div class="accent-bar"></div>
+  <h2>Your Files Are 100% Safe — Here's How</h2>
+  <div class="method">
+    <h4>Method 1: Live USB (Try Without Installing)</h4>
+    <p>Boot Linux from a USB stick. Nothing touches your hard drive. Remove the USB → back to normal Windows.</p>
+  </div>
+  <div class="method">
+    <h4>Method 2: Dual Boot (Keep Both OS)</h4>
+    <p>Install Linux alongside Windows. At startup, pick which OS to use. Your Windows files stay intact.</p>
+  </div>
+  <div class="method">
+    <h4>Method 3: Virtual Machine (Run Inside Windows)</h4>
+    <p>Run Linux as a window inside Windows using VirtualBox. No restart needed. Totally isolated.</p>
+  </div>
+</div>
+
+<!-- SLIDE 7 – LIVE USB STEPS -->
+<div class="slide" data-index="6">
+  <div class="accent-bar"></div>
+  <h2>Step-by-Step: Try Linux Risk-Free with Live USB</h2>
+  <ul class="steps">
+    <li>1. Download Linux Mint XFCE from linuxmint.com (free, 2.8 GB ISO)</li>
+    <li>2. Download Rufus (rufus.ie) on your Windows machine</li>
+    <li>3. Plug in an 8+ GB USB drive (it will be erased — back it up first)</li>
+    <li>4. Open Rufus, select your USB drive and the Linux ISO, click START</li>
+    <li>5. When done, restart your computer and press F12 / ESC / F2 (boot menu)</li>
+    <li>6. Select "USB Drive" — Linux will load. Choose "Try Linux" (NOT Install)</li>
+    <li>7. Explore! Close the window or remove USB to return to normal Windows</li>
+  </ul>
+  <p class="orange mt2">Warning: During boot menu, just select USB once. Do NOT click "Install" unless you're ready.</p>
+</div>
+
+<!-- SLIDE 8 – DUAL BOOT -->
+<div class="slide" data-index="7">
+  <div class="accent-bar"></div>
+  <h2>Dual Boot: Keep Windows + Install Linux</h2>
+  <p class="sub mb1">Best for: When you're ready to commit but still need Windows sometimes.</p>
+  <div class="grid2">
+    <div>
+      <ul>
+        <li>Boot from Live USB, click "Install Linux"</li>
+        <li>Choose "Install alongside Windows"</li>
+        <li>Resize your Windows partition (give Linux 20-50 GB)</li>
+        <li>Linux installer handles everything automatically</li>
+        <li>At startup, a menu lets you pick Windows or Linux</li>
+        <li>Windows files remain untouched</li>
+      </ul>
+    </div>
+    <div class="card">
+      <p class="orange" style="font-weight:700;">Important Tips</p>
+      <p>⚠ Back up important files first</p>
+      <p>⚠ Leave at least 50 GB free on Windows</p>
+      <p>⚠ Keep your Windows recovery USB handy</p>
+      <p>⚠ Linux can read/write Windows files (NTFS)</p>
+      <p>⚠ Windows cannot read Linux files (ext4)</p>
+      <p style="margin-top:0.5rem;">Store shared files on the Windows partition.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9 – FIRST STEPS ON LINUX -->
+<div class="slide" data-index="8">
+  <div class="accent-bar"></div>
+  <h2>First Steps on Linux (No Terminal Needed)</h2>
+  <ul>
+    <li>Open the Software Manager (like an App Store) — search &amp; click to install</li>
+    <li>Install Firefox, LibreOffice, VLC, GIMP — same apps you used on Windows</li>
+    <li>Connect to Wi-Fi — works out of the box on most laptops</li>
+    <li>Browse your files — the file manager looks like Windows Explorer</li>
+    <li>Open the terminal (Ctrl+Alt+T) when you're curious — no pressure</li>
+    <li>Update everything with one click in the Update Manager</li>
+  </ul>
+  <p class="orange mt2">You can use Linux for years without ever typing a command. The terminal is optional.</p>
+</div>
+
+<!-- SLIDE 10 – FREE ALTERNATIVES -->
+<div class="slide" data-index="9">
+  <div class="accent-bar"></div>
+  <h2>Free Alternatives to Paid Software</h2>
+  <div class="alternatives">
+    <div class="alt-item"><b>Microsoft Office</b> <span class="arrow">→</span> LibreOffice</div>
+    <div class="alt-item"><b>Adobe Photoshop</b> <span class="arrow">→</span> GIMP</div>
+    <div class="alt-item"><b>Adobe Premiere</b> <span class="arrow">→</span> Shotcut</div>
+    <div class="alt-item"><b>WinRAR</b> <span class="arrow">→</span> 7-Zip</div>
+    <div class="alt-item"><b>Microsoft Edge</b> <span class="arrow">→</span> Firefox / Brave</div>
+    <div class="alt-item"><b>Windows Media Player</b> <span class="arrow">→</span> VLC</div>
+    <div class="alt-item"><b>Notepad++</b> <span class="arrow">→</span> Geany / VS Code</div>
+    <div class="alt-item"><b>AutoCAD</b> <span class="arrow">→</span> QGIS / FreeCAD</div>
+  </div>
+</div>
+
+<!-- SLIDE 11 – COMMON FEARS DEBUNKED -->
+<div class="slide" data-index="10">
+  <div class="accent-bar"></div>
+  <h2>Common Fears — Debunked</h2>
+  <div class="fear-grid">
+    <div class="fear-row"><div class="fear-q">❓ "Will I lose my files?"</div><div class="fear-a">No. Live USB changes nothing. Dual boot keeps Windows intact. Back up first anyway.</div></div>
+    <div class="fear-row"><div class="fear-q">❓ "Is Linux hard to use?"</div><div class="fear-a">Linux Mint looks like Windows. You can use the mouse for everything.</div></div>
+    <div class="fear-row"><div class="fear-q">❓ "Will my apps work?"</div><div class="fear-a">Firefox, LibreOffice, VLC, Chrome — all run natively on Linux.</div></div>
+    <div class="fear-row"><div class="fear-q">❓ "What if I break something?"</div><div class="fear-a">With Live USB, just restart and remove the USB. Nothing is permanent.</div></div>
+    <div class="fear-row"><div class="fear-q">❓ "Can I go back to Windows?"</div><div class="fear-a">Yes. With dual boot, just pick Windows at startup. With Live USB, remove the stick.</div></div>
+  </div>
+</div>
+
+<!-- SLIDE 12 – CHALLENGE -->
+<div class="slide" data-index="11">
+  <div class="accent-bar"></div>
+  <h2>Your Challenge This Week</h2>
+  <ul class="steps">
+    <li>Step 1: Install Firefox &amp; LibreOffice on your Windows machine today</li>
+    <li>Step 2: Download Linux Mint XFCE ISO + Rufus</li>
+    <li>Step 3: Create a Live USB and boot into "Try Linux"</li>
+    <li>Step 4: Open the terminal, type free -h and see how much RAM Linux uses</li>
+    <li>Step 5: Explore the Software Manager and install one app</li>
+    <li>Step 6: Remove the USB, restart — back to normal Windows. You lost nothing.</li>
+  </ul>
+  <p class="accent mt2 big">You have nothing to lose and a faster computer to gain!</p>
+  <p class="sub">Subscribe: youtube.com/@saltcotraining-geoai  •  Full course playlist available</p>
+</div>
+
+<!-- SLIDE 13 – THANKS & CREDITS -->
+<div class="slide" data-index="12">
+  <div class="accent-bar"></div>
+  <h2>Thanks &amp; Credits</h2>
+  <p class="sub mb1">This presentation exists because of the open-source community's generosity.</p>
+  <ul>
+    <li>Linux Foundation &amp; GNU Project — for building the free operating system that powers the world</li>
+    <li>Linux Mint &amp; XFCE teams — for making Linux beautiful and beginner-friendly</li>
+    <li>Debian &amp; Ubuntu communities — for free package distribution and stability</li>
+    <li>Mozilla (Firefox), The Document Foundation (LibreOffice), VideoLAN (VLC) — for world-class free software</li>
+    <li>Every open-source developer who writes code, fixes bugs, and helps strangers on forums for free</li>
+    <li>The global open-source community — for proving that knowledge should be shared, not locked away</li>
+  </ul>
+  <p class="orange mt2">Thank you for letting us use, share, and teach your work. We stand on the shoulders of giants.</p>
+</div>
+
+<!-- SLIDE 14 – THANK YOU -->
+<div class="slide" data-index="13">
+  <div class="accent-bar"></div>
+  <h2 style="text-align:center;color:#fff;font-size:clamp(2rem,5vw,3.5rem);">Thank You</h2>
+  <p style="text-align:center;font-size:clamp(1.2rem,2.5vw,1.6rem);" class="white">Start small. Stay curious. You are now part of the open-source community.</p>
+  <p style="text-align:center;" class="sub mt2">saltcotraining-geoai  •  Digital Independence using Open Source</p>
+  <p style="text-align:center;" class="sub">Licensed under CC BY-SA 4.0 — Share, adapt, teach freely.</p>
+</div>
+
+</div>
+
+<div class="nav">
+  <button onclick="prevSlide()" id="prevBtn">&#9664;</button>
+  <span class="counter" id="counter">1 / 14</span>
+  <button onclick="nextSlide()" id="nextBtn">&#9654;</button>
+</div>
+
+<script>
+let current = 0;
+const slides = document.querySelectorAll('.slide');
+const counter = document.getElementById('counter');
+const total = slides.length;
+
+function showSlide(idx) {
+  slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+  counter.textContent = `${idx + 1} / ${total}`;
+}
+
+function nextSlide() {
+  if (current < total - 1) { current++; showSlide(current); }
+}
+
+function prevSlide() {
+  if (current > 0) { current--; showSlide(current); }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); prevSlide(); }
+  if (e.key === 'Home') { current = 0; showSlide(current); }
+  if (e.key === 'End') { current = total - 1; showSlide(current); }
+});
+
+showSlide(0);
+</script>
+</body>
+</html>
